@@ -1,0 +1,86 @@
+= 03. Red-Black Tree
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/trees/red_black` (source: `src/trees/red_black.cpp`).
+
+A Red-Black tree is the self-balancing BST that most standard libraries use to
+implement ordered maps and sets (`std::map` and `std::set` in C++, `TreeMap` in
+Java). Like an AVL tree it guarantees O(log n) operations, but it balances more
+loosely, which means fewer rotations when inserting and deleting. That trade
+makes it the usual default for a general-purpose ordered container.
+
+== Balancing by color
+
+Instead of tracking heights, a Red-Black tree paints each node red or black and
+maintains four rules:
+
+[cols="1,4", options="header"]
+|===
+| Rule | Statement
+
+| 1 | Every node is red or black.
+| 2 | The root is black.
+| 3 | A red node never has a red child (no two reds in a row).
+| 4 | Every path from a node down to a null leaf passes through the same number
+      of black nodes (the node's "black height").
+|===
+
+Rules 3 and 4 are the clever part. Rule 4 says all root-to-leaf paths have the
+same number of black nodes. Rule 3 says reds cannot stack, so the extra red nodes
+on any path are at most equal to the black ones. Together they force the longest
+root-to-leaf path to be at most twice the shortest, which keeps the height
+O(log n) without ever requiring perfect balance.
+
+== Insertion: color it red, then fix up
+
+A new value is inserted with a normal BST descent and colored red. Coloring it
+red can only break rule 3 (a red node under a red parent); it never breaks rule
+4, because a red node adds no black to any path. The "fix-up" then repairs rule 3
+by looking at the new node's UNCLE (its parent's sibling):
+
+[cols="1,3", options="header"]
+|===
+| Situation | Action
+
+| Uncle is red
+| Recolor the parent and uncle black and the grandparent red, then continue
+  checking upward from the grandparent. Cheap: no rotation, just repainting.
+
+| Uncle is black, "zig-zag" shape
+| Rotate the parent to turn the shape into a straight line, then handle it as the
+  next case.
+
+| Uncle is black, straight-line shape
+| Recolor and rotate the grandparent once. This resolves the violation for good.
+|===
+
+The demo inserts 1 through 15 in increasing order (the BST worst case) and then
+runs a verifier that checks all four rules actually hold. It reports a height of
+6, far better than the 15 a plain BST would reach, and confirms every rule is
+satisfied.
+
+[NOTE]
+====
+The implementation uses a single shared "NIL" sentinel node to stand in for every
+null leaf. This is a common professional technique: it removes a swarm of null
+checks from the rotation and fix-up code, because the sentinel is a real (always
+black) node you can safely read a color and parent from.
+====
+
+== On deletion
+
+Deletion in a Red-Black tree follows the same spirit, restoring the rules after
+removing a node, but it has more cases than insertion, so this implementation
+covers insertion and verification only. The deletion algorithm is described in
+detail in the standard reference (CLRS, the "Introduction to Algorithms"
+textbook), and it is a good extension exercise once insertion is clear; see
+link:19-going-further.adoc[doc 19].
+
+== Where to go next
+
+* Next: link:04-btree.adoc[04. B-Tree], a balanced tree that branches many ways.
+* Previous: link:02-avl.adoc[02. AVL Tree]
+* Reference: link:18-glossary.adoc[18. Glossary]

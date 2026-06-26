@@ -1,0 +1,119 @@
+= 19. Going Further
+:toc: left
+:toclevels: 2
+:icons: font
+
+This guide covers a lot, but several important topics were introduced without a
+full implementation, mostly to keep the repo focused. This doc honestly maps what
+was left out, especially on the graph side where "every concept" is a tall order,
+and then offers graded exercises. These are pointers and sketches, not finished
+code.
+
+== Graph topics this repo introduces but does not fully implement
+
+=== Bridges and articulation points
+
+In an undirected graph, a BRIDGE is an edge whose removal disconnects the graph,
+and an ARTICULATION POINT is a vertex whose removal does so. They identify the
+fragile spots in a network. Both are found in one DFS using "discovery times" and
+"low-link" values (the earliest-discovered vertex reachable from a subtree). The
+low-link idea is the same machinery Tarjan's SCC algorithm uses. This is the most
+natural next graph algorithm to study after this repo.
+
+=== Tarjan's SCC algorithm
+
+link:15-strongly-connected.adoc[Doc 15] implements Kosaraju's two-pass SCC
+algorithm. Tarjan's finds the same components in a SINGLE DFS pass by maintaining
+a stack of the current path and low-link numbers, popping a whole component when a
+vertex's low-link equals its own discovery time. It is more efficient by a
+constant factor and worth learning once Kosaraju's is clear.
+
+=== Network flow (max-flow / min-cut)
+
+Maximum flow asks how much "stuff" can be pushed from a source to a sink through
+edges with capacities. The classic algorithms are Ford-Fulkerson and its
+breadth-first refinement Edmonds-Karp, with Dinic's algorithm faster still. The
+max-flow min-cut theorem ties the maximum flow to the cheapest set of edges whose
+removal disconnects source from sink, and a surprising number of problems
+(bipartite matching, scheduling, image segmentation) reduce to max-flow. This is a
+substantial topic in its own right.
+
+=== A* and heuristic search
+
+A* is Dijkstra guided by a heuristic estimate of the remaining distance to the
+goal, which lets it skip exploring directions that clearly lead away. With an
+"admissible" heuristic (one that never overestimates), A* still finds the true
+shortest path but usually examines far fewer vertices. It is the standard
+algorithm for pathfinding in games and maps.
+
+=== Other worthwhile graph topics
+
+Minimum-cost flow, 2-SAT (built on SCCs), Eulerian paths (use every edge once),
+Hamiltonian paths (visit every vertex once, NP-hard), heavy-light decomposition
+and lowest-common-ancestor queries on trees, and maximum bipartite matching. Each
+builds on the traversals and structures in this repo.
+
+== Data-structure extensions
+
+* Red-Black tree DELETION, the case-heavy companion to the insertion in
+  link:03-red-black.adoc[doc 03].
+* Segment tree with LAZY PROPAGATION for range updates, extending
+  link:05-segment-tree.adoc[doc 05].
+* Persistent and 2D versions of segment and Fenwick trees.
+* Compressed tries (radix trees) and suffix trees / suffix automata for advanced
+  string problems, extending link:07-trie.adoc[doc 07].
+* Splay trees and treaps, other self-balancing BSTs with different trade-offs.
+
+== A note on dynamic programming
+
+link:11-shortest-paths.adoc[Floyd-Warshall] is this repo's worked example of
+dynamic programming: define a subproblem (shortest path using only a growing set
+of intermediates), express each answer in terms of smaller ones, and fill a table.
+That same recipe, "find the subproblem and the recurrence, then tabulate", solves
+a huge family of problems: edit distance, knapsack, longest common subsequence,
+and many more. If the DP in Floyd-Warshall made sense, those are the natural place
+to take the idea next.
+
+== Exercises, roughly in order of difficulty
+
+1. *BST iterator.* Add an in-order successor function and a forward iterator to
+   the link:01-bst.adoc[BST], so you can walk it in sorted order without building
+   a vector.
+
+2. *AVL deletion.* The link:02-avl.adoc[AVL] file implements insertion. Add
+   deletion, rebalancing on the way back up just as insertion does.
+
+3. *Segment tree range update.* Extend the link:05-segment-tree.adoc[segment tree]
+   with lazy propagation so you can add a value to every element in a range in
+   O(log n).
+
+4. *Trie autocomplete.* Add a function to the link:07-trie.adoc[trie] that returns
+   all stored words beginning with a given prefix, by walking to the prefix node
+   and collecting every word below it.
+
+5. *Dijkstra with the path.* The link:11-shortest-paths.adoc[Dijkstra]
+   implementation returns distances. Make it also return the actual shortest path
+   by recording, for each vertex, the predecessor that relaxed it.
+
+6. *Cycle in a directed graph, reported.* Extend the DFS topological sort in
+   link:10-topological-sort.adoc[doc 10] to print the vertices ON the cycle it
+   detects, not just report that one exists.
+
+7. *Bridges and articulation points.* Implement the single-DFS low-link algorithm
+   described above on the undirected graph type from
+   link:14-cycle-and-bipartite.adoc[doc 14].
+
+8. *Word ladder (search + graph).* Given a start word, an end word, and a
+   dictionary, find the shortest chain changing one letter at a time. Model words
+   as vertices and one-letter changes as edges, then run BFS. This ties searching
+   and graph traversal together.
+
+== Where to go next
+
+* Back to the start: link:00-overview.adoc[00. Overview] or the
+  link:../README.adoc[README].
+* Reference: link:18-glossary.adoc[18. Glossary].
+* For rigorous treatments of every algorithm here, the standard reference is
+  "Introduction to Algorithms" (CLRS); for competitive-programming-style
+  implementations, the "Competitive Programmer's Handbook" is a free and
+  practical companion.

@@ -1,0 +1,73 @@
+= 09. Breadth-First and Depth-First Search
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/graphs/bfs_dfs` (source: `src/graphs/bfs_dfs.cpp`).
+
+BFS and DFS are the two ways to visit every vertex of a graph, and almost every
+other graph algorithm is a variation on one of them. Learn these two traversals
+well and the rest of the graph part is mostly "BFS or DFS, with a twist".
+
+== BFS: explore in rings
+
+Breadth-First Search starts at a source and visits vertices in order of distance:
+first the source, then everything one edge away, then everything two edges away,
+and so on. It uses a QUEUE (first in, first out) to hold the frontier of
+discovered-but-not-yet-explored vertices.
+
+[listing]
+----
+   start at 0:
+     ring 0:  0
+     ring 1:  1, 2        (neighbors of 0)
+     ring 2:  3           (neighbors of those)
+     ring 3:  4
+----
+
+Because BFS reaches nearer vertices before farther ones, it finds the shortest
+path measured in NUMBER OF EDGES on an unweighted graph. The demo prints the BFS
+distances from the source to prove this. (For weighted shortest paths you need
+Dijkstra, in link:11-shortest-paths.adoc[doc 11].)
+
+== DFS: dive deep, then backtrack
+
+Depth-First Search goes as deep as it can down one path before backing up to try
+alternatives. It uses a STACK, which can be an explicit stack or, more commonly,
+the function call stack via recursion. The demo shows both forms; either is
+correct because any depth-first visiting order is a valid DFS.
+
+DFS is the backbone of several later algorithms: cycle detection, topological
+sort, and finding connected components and strongly connected components all rely
+on the order in which DFS discovers and finishes vertices.
+
+== Both cost the same
+
+[cols="1,1", options="header"]
+|===
+| Traversal | Cost (adjacency list)
+| BFS | O(V + E)
+| DFS | O(V + E)
+|===
+
+Each visits every vertex once and looks at every edge once. The difference is
+purely the ORDER of visiting, and that order is what each higher-level algorithm
+builds on. Use BFS when distance-in-edges or "nearest first" matters; use DFS
+when you need to explore full paths, detect cycles, or process a vertex after all
+its descendants.
+
+== Connected components
+
+A direct application: to count the separate pieces of an undirected graph, start
+a fresh traversal from every vertex not yet visited. Each fresh start discovers
+one whole component. The demo does this with DFS on a graph with two disconnected
+pieces and correctly reports two components. The same restart-from-every-unvisited
+vertex pattern recurs throughout the graph algorithms.
+
+== Where to go next
+
+* Next: link:10-topological-sort.adoc[10. Topological Sort], ordering a directed
+  acyclic graph.
+* Previous: link:08-graph-representation.adoc[08. Graph Representation]
+* Reference: link:18-glossary.adoc[18. Glossary]

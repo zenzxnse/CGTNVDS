@@ -1,0 +1,60 @@
+= 15. Strongly Connected Components
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/graphs/strongly_connected` (source: `src/graphs/strongly_connected.cpp`).
+
+In a directed graph, a strongly connected component (SCC) is a maximal group of
+vertices in which every vertex can reach every other vertex, following edge
+directions. SCCs reveal the cyclic "knots" in a directed graph, and collapsing
+each one to a single point turns any directed graph into a DAG.
+
+== Why SCCs matter
+
+Many questions about directed graphs become easy once you know the SCCs. Whether
+two vertices are mutually reachable, where the cycles are, how to break a system
+of circular dependencies into independently-orderable chunks: all of these are
+SCC questions. The "condensation" (each SCC shrunk to one node) is always
+acyclic, so you can then topologically sort the components.
+
+== Kosaraju's algorithm: two DFS passes
+
+Kosaraju's algorithm finds every SCC in O(V + E) using two depth-first passes:
+
+[listing]
+----
+   Pass 1: DFS the graph; when a vertex FINISHES (its recursion returns),
+           push it on a stack. This orders vertices by finish time.
+
+   Pass 2: reverse every edge. Pop vertices off the stack; each unvisited one
+           starts a DFS in the reversed graph, and everything that DFS reaches
+           is exactly one SCC.
+----
+
+The intuition for why this works: reversing all edges keeps vertices within the
+same SCC mutually reachable (a two-way-reachable pair stays two-way reachable),
+but it cuts the one-way links that run BETWEEN different SCCs. Processing vertices
+in reverse finish order guarantees that each pass-2 DFS is launched from a
+"source" SCC of the reversed graph and cannot leak into another component.
+
+The demo builds a graph with three SCCs, {0,1,2}, {3,4}, and {5}, joined by
+one-way links, and recovers exactly those three groups.
+
+[NOTE]
+====
+Tarjan's algorithm finds the same SCCs in a SINGLE DFS pass using "low-link"
+numbers that track the earliest reachable ancestor on the stack. It is a little
+more subtle to follow than Kosaraju's two clean passes, which is why this repo
+shows Kosaraju first. Tarjan's is a natural next step and is sketched in
+link:19-going-further.adoc[doc 19].
+====
+
+== Where to go next
+
+* Next: link:16-backtracking.adoc[16. Backtracking], beginning the puzzle-solving
+  part.
+* Previous: link:14-cycle-and-bipartite.adoc[14. Cycle Detection and Bipartite
+  Checking]
+* Reference: link:18-glossary.adoc[18. Glossary]

@@ -1,0 +1,77 @@
+= 08. Graph Representation
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/graphs/graph_representation` (source: `src/graphs/graph_representation.cpp`).
+
+A graph is a set of vertices (nodes) joined by edges. Before running any graph
+algorithm you must choose how to store it in memory, and that choice is a
+trade-off between space and the speed of the operations you need. This doc covers
+the three standard representations and explains why the rest of the graph files
+use the adjacency list.
+
+== Vocabulary first
+
+[cols="1,3", options="header"]
+|===
+| Term | Meaning
+
+| Directed vs undirected | Edges are one-way (u to v) or two-way. An undirected
+  edge is stored as two directed edges, one each way.
+| Weighted vs unweighted | Edges carry a number (distance, cost) or do not.
+| Sparse vs dense | Few edges (E close to V) or many (E close to V squared). Most
+  real graphs are sparse.
+|===
+
+== The three representations
+
+The same small directed, weighted graph is built all three ways in the demo.
+
+=== Edge list
+
+Just the list of edges, each as (from, to, weight). Smallest to store. Perfect
+for algorithms that simply iterate over all edges, such as Kruskal's MST and
+Bellman-Ford. Poor at answering "who are vertex v's neighbors?", which requires
+scanning every edge.
+
+=== Adjacency matrix
+
+A V-by-V grid where `matrix[u][v]` holds the edge weight (or a sentinel for "no
+edge"). Edge lookup between two specific vertices is instant, O(1). But it always
+uses O(V squared) space whether the graph is sparse or dense, and listing a
+vertex's neighbors costs O(V). Good for dense graphs and for algorithms like
+Floyd-Warshall that are naturally matrix-shaped.
+
+=== Adjacency list
+
+For each vertex, a list of its neighbors (with weights, if any). This is the
+default for almost all graph work.
+
+[cols="1,1,1,2", options="header"]
+|===
+| Representation | Space | List neighbors | Best for
+
+| Edge list | O(E) | O(E) | edge-iterating algorithms
+| Adjacency matrix | O(V^2) | O(V) | dense graphs, O(1) edge lookup
+| Adjacency list | O(V + E) | O(degree) | sparse graphs (most graphs)
+|===
+
+The adjacency list uses space proportional to the actual number of edges and lets
+you walk a vertex's neighbors in time proportional to how many it has. Since most
+graphs are sparse, this is usually both the smallest and the fastest choice, so
+every other graph file in this repo uses it.
+
+[NOTE]
+====
+For an undirected graph, remember to add each edge in BOTH directions when you
+build the adjacency list or matrix. Forgetting one direction is the single most
+common graph bug.
+====
+
+== Where to go next
+
+* Next: link:09-bfs-dfs.adoc[09. BFS and DFS], the two core traversals.
+* Previous: link:07-trie.adoc[07. Trie]
+* Reference: link:18-glossary.adoc[18. Glossary]

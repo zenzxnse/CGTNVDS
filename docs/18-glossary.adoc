@@ -1,0 +1,155 @@
+= 18. Glossary
+:toc: left
+:toclevels: 2
+:icons: font
+
+Every term used in this guide, defined briefly with intuition. Ordered
+alphabetically.
+
+[cols="1,3", options="header"]
+|===
+| Term | Meaning
+
+| Adjacency list | A graph stored as, for each vertex, a list of its neighbors.
+  Space O(V+E); the default for sparse graphs.
+
+| Adjacency matrix | A graph stored as a V-by-V grid of edge weights. Space
+  O(V^2); O(1) to check one specific edge.
+
+| AVL tree | A self-balancing BST that keeps every node's two subtree heights
+  within 1, guaranteeing O(log n) operations.
+
+| Backtracking | Building a solution one choice at a time and undoing a choice
+  when it leads to a dead end.
+
+| Balance factor | In an AVL tree, a node's left height minus right height; kept
+  in {-1, 0, +1}.
+
+| Bellman-Ford | Single-source shortest paths that tolerates negative edges and
+  detects negative cycles. O(V*E).
+
+| BFS (breadth-first search) | Graph traversal that explores in rings of
+  increasing distance, using a queue. Finds shortest paths in edges.
+
+| Binary search | Finding a value in sorted data by halving the search window
+  each step. O(log n).
+
+| Binary search on the answer | Binary-searching over candidate answers (not
+  array indices), valid when a yes/no feasibility test is monotonic.
+
+| Bipartite graph | A graph whose vertices split into two groups with every edge
+  between groups; equivalently, 2-colorable; equivalently, has no odd cycle.
+
+| Black height | In a Red-Black tree, the number of black nodes on any path from a
+  node down to a null leaf; equal for all such paths.
+
+| BST (binary search tree) | A tree where every node's left subtree is smaller and
+  right subtree is larger. Ordered lookups in O(h).
+
+| B-tree | A balanced tree whose nodes hold many keys and have many children,
+  keeping it shallow; used by databases and filesystems.
+
+| Connected component | A maximal set of vertices all reachable from one another
+  in an undirected graph.
+
+| Cut property | The fact that the lightest edge crossing any split of the
+  vertices belongs to some MST; the basis of Prim's and Kruskal's correctness.
+
+| Cycle | A path that returns to its start. Directed and undirected cycles are
+  detected differently.
+
+| DAG | Directed acyclic graph: a directed graph with no cycle; exactly the graphs
+  that have a topological order.
+
+| DFS (depth-first search) | Graph traversal that dives deep before backtracking,
+  using a stack or recursion. Basis of topological sort, SCCs, cycle detection.
+
+| Dijkstra | Single-source shortest paths for non-negative weights, using a
+  min-heap. O((V+E) log V). Breaks on negative edges.
+
+| Dynamic programming | Solving a problem by combining answers to overlapping
+  subproblems, each computed once. Floyd-Warshall is an example.
+
+| Edge list | A graph stored as a flat list of (from, to, weight) edges; ideal for
+  Kruskal's and Bellman-Ford.
+
+| Fenwick tree (BIT) | A compact structure for prefix sums with point updates, both
+  O(log n), driven by the lowest-set-bit trick i & (-i).
+
+| Floyd-Warshall | All-pairs shortest paths by dynamic programming over allowed
+  intermediate vertices. O(V^3).
+
+| In-degree | The number of edges pointing INTO a vertex; central to Kahn's
+  topological sort.
+
+| In-order traversal | Visiting a BST as left, node, right, which yields sorted
+  order.
+
+| Kahn's algorithm | Topological sort by repeatedly removing in-degree-0 vertices.
+
+| Kosaraju's algorithm | Finds strongly connected components with two DFS passes
+  (finish-order stack, then the reversed graph).
+
+| Kruskal's algorithm | MST by adding edges cheapest-first, using union-find to
+  skip edges that would form a cycle.
+
+| lower_bound | The first position whose element is >= a target (where the target
+  would be inserted).
+
+| Minimum spanning tree (MST) | The least-total-weight set of edges connecting all
+  vertices of a weighted graph with no cycle.
+
+| Monotonic | A yes/no test that, once it changes answer, never changes back;
+  the precondition for binary search on the answer.
+
+| Negative cycle | A directed cycle whose edge weights sum to a negative number,
+  making "shortest path" undefined; detected by Bellman-Ford.
+
+| NIL sentinel | A single shared placeholder node standing in for all null leaves,
+  simplifying Red-Black tree code.
+
+| Path compression | A union-find optimization that flattens parent chains during
+  find.
+
+| Prim's algorithm | MST by growing one tree outward, always adding the cheapest
+  edge leaving it.
+
+| Pruning | Abandoning a backtracking branch as soon as it is known to be invalid.
+
+| Red-Black tree | A self-balancing BST using node colors and four rules;
+  guarantees O(log n) with looser balance than AVL. Used by std::map.
+
+| Relaxation | Updating a vertex's best-known distance when a cheaper route
+  through an edge is found; the core step of all weighted shortest-path
+  algorithms.
+
+| Rotation | A local rearrangement of a few tree nodes that changes height while
+  preserving BST order; used by AVL and Red-Black trees.
+
+| Segment tree | A binary tree over an array giving O(log n) range queries and
+  point updates for any associative operation.
+
+| Strongly connected component (SCC) | In a directed graph, a maximal group where
+  every vertex can reach every other.
+
+| Topological sort | An ordering of a DAG's vertices so every edge points forward.
+
+| Trie (prefix tree) | A tree keyed by the characters of strings, giving O(length)
+  insert, search, and prefix queries.
+
+| Union by rank | A union-find optimization that attaches the shorter tree under
+  the taller during a merge.
+
+| Union-Find (DSU) | A structure tracking disjoint groups with near-constant merge
+  and same-group queries.
+
+| upper_bound | The first position whose element is > a target.
+
+| Vertex / edge | The nodes of a graph and the connections between them.
+|===
+
+== Where to go next
+
+* Back to the path: link:00-overview.adoc[00. Overview] or the
+  link:../README.adoc[README].
+* Advanced topics and exercises: link:19-going-further.adoc[19. Going Further].

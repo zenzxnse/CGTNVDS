@@ -1,0 +1,131 @@
+= Data Structures and Algorithms, From Scratch (C++23)
+:toc: left
+:toclevels: 2
+:icons: font
+
+A beginner-friendly tour of the core data structures and graph, backtracking, and
+search algorithms, built up as small, compiling, tested C++23 programs. Every
+structure and algorithm is a self-contained program that demonstrates itself when
+you run it, paired with a short doc explaining the idea, a diagram, the
+complexity, and when to use it.
+
+== Who this is for
+
+You should know roughly what time complexity (Big O) means and how recursion works
+in general. You do NOT need prior exposure to any of these structures, and you do
+not need to be a C++ expert. Where an idea is genuinely harder (the dynamic
+programming in Floyd-Warshall, the "binary search on the answer" trick), the
+relevant doc explains it from the ground up.
+
+== The learning path
+
+Read the docs in order, and run each program as you reach it. Start with
+link:docs/00-overview.adoc[the overview].
+
+[cols="1,2,1", options="header"]
+|===
+| Doc | Topic | Run this
+
+| link:docs/00-overview.adoc[00] | Overview and how to read this | (start here)
+| link:docs/01-bst.adoc[01] | Binary Search Tree | `bin/trees/bst`
+| link:docs/02-avl.adoc[02] | AVL Tree | `bin/trees/avl`
+| link:docs/03-red-black.adoc[03] | Red-Black Tree | `bin/trees/red_black`
+| link:docs/04-btree.adoc[04] | B-Tree | `bin/trees/btree`
+| link:docs/05-segment-tree.adoc[05] | Segment Tree | `bin/trees/segment_tree`
+| link:docs/06-fenwick.adoc[06] | Fenwick Tree (BIT) | `bin/trees/fenwick`
+| link:docs/07-trie.adoc[07] | Trie (Prefix Tree) | `bin/trees/trie`
+| link:docs/08-graph-representation.adoc[08] | Graph Representation | `bin/graphs/graph_representation`
+| link:docs/09-bfs-dfs.adoc[09] | BFS and DFS | `bin/graphs/bfs_dfs`
+| link:docs/10-topological-sort.adoc[10] | Topological Sort | `bin/graphs/topological_sort`
+| link:docs/11-shortest-paths.adoc[11] | Shortest Paths (4 algorithms) | `bin/graphs/shortest_paths`
+| link:docs/12-mst.adoc[12] | Minimum Spanning Tree | `bin/graphs/mst`
+| link:docs/13-union-find.adoc[13] | Union-Find (DSU) | `bin/graphs/union_find`
+| link:docs/14-cycle-and-bipartite.adoc[14] | Cycle and Bipartite checks | `bin/graphs/cycle_and_bipartite`
+| link:docs/15-strongly-connected.adoc[15] | Strongly Connected Components | `bin/graphs/strongly_connected`
+| link:docs/16-backtracking.adoc[16] | Backtracking (maze, queens, knights, sudoku) | `bin/backtracking/*`
+| link:docs/17-searching.adoc[17] | Searching | `bin/search/searching`
+| link:docs/18-glossary.adoc[18] | Glossary | (reference)
+| link:docs/19-going-further.adoc[19] | Going Further and exercises | (reference)
+|===
+
+== What is covered
+
+Trees (7): binary search tree, AVL, Red-Black, B-tree, segment tree, Fenwick tree,
+trie.
+
+Graphs (8 programs): the three representations, BFS and DFS with connected
+components, topological sort (with directed cycle detection), all four
+shortest-path algorithms (BFS, Dijkstra, Bellman-Ford, Floyd-Warshall), both MST
+algorithms (Prim and Kruskal), union-find, undirected cycle detection and
+bipartite checking, and strongly connected components.
+
+Backtracking (4): rat-in-a-maze, N-Queens, N-Knights, and a Sudoku solver, sharing
+one template at rising difficulty.
+
+Searching: linear search, binary search, lower_bound and upper_bound, and binary
+search on the answer.
+
+== Repository layout
+
+[listing]
+----
+cpp-dsa-from-scratch/
+├── README.adoc                  <- you are here
+├── Makefile                     <- builds every program into bin/
+├── .gitignore
+├── docs/                        <- the guide, in reading order (00 to 19)
+└── src/
+    ├── trees/                   bst, avl, red_black, btree,
+    │                            segment_tree, fenwick, trie
+    ├── graphs/                  graph_representation, bfs_dfs,
+    │                            topological_sort, shortest_paths, mst,
+    │                            union_find, cycle_and_bipartite, strongly_connected
+    ├── backtracking/            rat_in_maze, n_queens, n_knights, sudoku
+    └── search/                  searching
+----
+
+Each `.cpp` file is a self-contained program with its own `main()` and uses only
+the standard library, so each compiles on its own.
+
+== Building and running
+
+You need a C++23 compiler. These were written and tested with g++ 13.3 using
+`-std=c++23`.
+
+=== Using the Makefile
+
+[source,bash]
+----
+make            # compile every program into ./bin (mirroring src/ subfolders)
+make run        # compile, then run each program in order with banners
+make clean      # delete ./bin
+----
+
+=== Compiling one file by hand
+
+Every source file prints its exact build command at the top. For example:
+
+[source,bash]
+----
+g++ -std=c++23 -O2 -Wall -Wextra -o bin/trees/avl src/trees/avl.cpp
+./bin/trees/avl
+----
+
+[NOTE]
+====
+A note on the compiler: g++ 13's standard library does not yet ship `<print>`
+(`std::print` arrived in the g++ 14 library), so the code uses `std::format` with
+`std::cout` for output instead. Everything else is standard C++23 and compiles
+cleanly with `-Wall -Wextra`. A newer compiler works equally well.
+====
+
+== An honest note on scope
+
+This repo teaches the listed structures and algorithms thoroughly, but it is not a
+complete algorithms course. Some things are deliberately introduced rather than
+fully implemented, and link:docs/19-going-further.adoc[doc 19] says exactly which:
+Red-Black tree deletion, segment-tree lazy propagation, and on the graph side
+bridges and articulation points, network flow, A* search, and Tarjan's SCC
+algorithm. Those are described with pointers to study next, plus a set of graded
+exercises. Where the guide states something it does not implement, it says so
+plainly.

@@ -1,0 +1,95 @@
+= 17. Searching
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/search/searching` (source: `src/search/searching.cpp`).
+
+Searching means finding a value, or the position where it belongs, inside a
+collection. This doc covers searching over arrays and over ranges of numbers. The
+graph searches BFS and DFS are in link:09-bfs-dfs.adoc[doc 09].
+
+== 1. Linear search
+
+Check each element in turn. It is O(n) and works on ANY data, sorted or not. When
+the data is unsorted and you only search occasionally, this is the right and
+simplest choice. Do not over-engineer a search that runs once.
+
+== 2. Binary search
+
+On SORTED data, binary search keeps a window and compares the middle element to
+the target, discarding the half that cannot contain it. Each step halves the
+window, so it is O(log n).
+
+[listing]
+----
+   looking for 7 in [1, 3, 5, 7, 9, 11]:
+     middle is 5, too small -> keep the right half [7, 9, 11]
+     middle is 9, too big   -> keep the left half  [7]
+     middle is 7, found it
+----
+
+[WARNING]
+====
+Compute the midpoint as `lo + (hi - lo) / 2`, not `(lo + hi) / 2`. For large
+indices the sum `lo + hi` can overflow a 32-bit int and produce a negative,
+wrong midpoint. This is one of the most famous bugs in computing; it lurked in
+widely-used library binary searches for years. The subtraction form never
+overflows.
+====
+
+== 3. lower_bound and upper_bound
+
+These are binary searches that find a BOUNDARY rather than an exact match, which
+is often more useful:
+
+[cols="1,3", options="header"]
+|===
+| Function | Returns
+
+| `lower_bound(x)` | index of the first element >= x (where x would be inserted)
+| `upper_bound(x)` | index of the first element > x
+|===
+
+The count of elements equal to x is `upper_bound(x) - lower_bound(x)`. The demo
+uses an array with three 3s and recovers exactly that count. These mirror the C++
+standard library functions of the same names, and knowing what they return (a
+boundary position, even when the value is absent) is worth more than memorizing
+their loops.
+
+== 4. Binary search on the answer
+
+This is the technique worth slowing down for, because it is not obvious that
+binary search applies at all. The insight: you can binary-search over the space of
+possible ANSWERS, not just over array indices, whenever a yes/no test on a
+candidate answer is MONOTONIC, meaning once it flips from yes to no (or no to
+yes), it never flips back.
+
+The demo's problem: given logs of various lengths, find the LARGEST piece length L
+such that cutting every log into L-sized pieces still yields at least the number
+of pieces you need.
+
+[listing]
+----
+   test(L) = "does cutting at length L give enough pieces?"
+
+   small L -> many pieces -> yes
+   large L -> few pieces  -> no
+
+   test is monotonic: it is yes up to some boundary, then no forever after.
+   So binary-search for the boundary, the largest L that still passes.
+----
+
+Because `test` is monotonic, the passing lengths form a contiguous block, and you
+can binary-search for its edge in O(log(range)) tests instead of trying every
+length. This pattern solves a huge class of "maximize or minimize a value subject
+to a feasibility check" problems: minimum capacity to ship in D days, smallest
+maximum distance, and many more. The trick is always to find the monotonic yes/no
+test hiding inside the optimization.
+
+== Where to go next
+
+* Next: link:18-glossary.adoc[18. Glossary], or
+  link:19-going-further.adoc[19. Going Further] for advanced topics and exercises.
+* Previous: link:16-backtracking.adoc[16. Backtracking]

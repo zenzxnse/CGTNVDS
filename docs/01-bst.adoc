@@ -1,0 +1,89 @@
+= 01. Binary Search Tree
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/trees/bst` (source: `src/trees/bst.cpp`).
+
+A binary search tree (BST) is the foundation for every ordered tree in this
+guide. It keeps a set of values in sorted order so that lookups, insertions, and
+deletions each follow a single path down the tree instead of scanning everything.
+
+== The one invariant
+
+Every node obeys the same rule:
+
+[listing]
+----
+        everything in the          everything in the
+        LEFT subtree is    < node < RIGHT subtree is
+        smaller than node          larger than node
+----
+
+That rule applied at every node is what makes the tree "searchable". To find a
+value you compare it with the current node and go left if it is smaller or right
+if it is larger, halving the remaining tree at each correctly-balanced step, much
+like binary search over a sorted array but with a structure you can also insert
+into and delete from cheaply.
+
+== The operations
+
+Search, insert, and delete all walk down from the root. Search and insert are
+straightforward. Deletion has three cases, and the third is the only fiddly part:
+
+[cols="1,3", options="header"]
+|===
+| Case | What to do
+
+| Node is a leaf (no children)
+| Remove it directly.
+
+| Node has one child
+| Replace the node with that child.
+
+| Node has two children
+| Replace the node's value with its in-order successor (the smallest value in
+  its right subtree), then delete that successor, which by definition has at most
+  one child and so falls into an easier case.
+|===
+
+The in-order successor trick works because the smallest value on the right is the
+next value in sorted order, so swapping it in keeps the BST rule intact.
+
+== In-order traversal gives sorted output
+
+Visiting left subtree, then node, then right subtree (an "in-order" traversal)
+produces the values in sorted order. The demo prints this to confirm the tree is
+ordered. This is often how a BST is used: as an always-sorted collection you can
+also update efficiently.
+
+== Complexity, and the catch
+
+[cols="1,1,2", options="header"]
+|===
+| Operation | Cost | Note
+
+| search / insert / delete | O(h) | h is the height of the tree
+| in-order traversal | O(n) | visits every node once
+|===
+
+Everything is O(h), the height. For a nicely balanced tree h is about log2(n),
+so operations are fast. But a plain BST does not balance itself.
+
+[WARNING]
+====
+Insert already-sorted data (1, 2, 3, 4, ...) into a plain BST and every node
+hangs off to the right: the "tree" becomes a linked list of height n, and every
+operation degrades to O(n). This is not a rare edge case; sorted or nearly-sorted
+input is common. Fixing this degradation is the entire purpose of the next two
+structures, the link:02-avl.adoc[AVL tree] and the
+link:03-red-black.adoc[Red-Black tree], which rearrange themselves to keep the
+height near log2(n) no matter what order you insert in.
+====
+
+== Where to go next
+
+* Next: link:02-avl.adoc[02. AVL Tree], a BST that balances itself.
+* Previous: link:00-overview.adoc[00. Overview]
+* Reference: link:18-glossary.adoc[18. Glossary]

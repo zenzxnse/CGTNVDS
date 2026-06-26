@@ -1,0 +1,76 @@
+= 10. Topological Sort
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/graphs/topological_sort` (source: `src/graphs/topological_sort.cpp`).
+
+A topological sort orders the vertices of a directed graph so that every edge
+points forward: if there is an edge u to v, then u appears before v in the order.
+It answers "in what order can I do these tasks, given that some must come before
+others?" Build systems, course prerequisites, and spreadsheet recalculation all
+rely on it.
+
+== When an order exists
+
+A topological order exists if and only if the graph has NO directed cycle. A cycle
+would demand that a vertex come before itself, which is impossible. A directed
+graph with no cycle is called a DAG (directed acyclic graph), so topological sort
+applies exactly to DAGs, and it doubles as a cycle detector: if you cannot produce
+a complete ordering, the graph has a cycle.
+
+== Two methods
+
+=== Kahn's algorithm (using in-degrees)
+
+The in-degree of a vertex is its number of incoming edges, that is, its number of
+unmet prerequisites. Kahn's algorithm:
+
+[listing]
+----
+   1. compute every vertex's in-degree
+   2. put all in-degree-0 vertices (no prerequisites) in a queue
+   3. repeatedly remove one from the queue, output it, and decrement the
+      in-degree of each of its successors; if a successor drops to 0, enqueue it
+   4. if you output fewer than V vertices, a cycle blocked the rest
+----
+
+This is a BFS-like peeling: keep removing whatever currently has nothing in front
+of it.
+
+=== DFS-based
+
+Run DFS, and record each vertex AFTER all of its descendants have finished (push
+it onto a list when its recursion returns). Reverse that list and you have a
+topological order. The reasoning: a vertex finishes only once everything it points
+to has finished, so reversing the finish order puts it before its successors. This
+version detects a cycle by spotting a "back edge", an edge to a vertex still on the
+current recursion stack.
+
+[cols="1,1,2", options="header"]
+|===
+| Method | Cost | Style
+| Kahn's | O(V + E) | iterative, queue of in-degree-0 vertices
+| DFS-based | O(V + E) | recursive, reverse finish order
+|===
+
+Both are shown in the demo. They produce different but equally valid orderings (a
+DAG usually has several), and both correctly report "cycle detected, no ordering"
+once an edge is added that closes a cycle.
+
+[NOTE]
+====
+There can be many valid topological orders for the same DAG. Any order that
+respects all the edges is correct; the two algorithms here simply happen to break
+ties differently. If you need a specific tie-break (for example, smallest vertex
+number first), Kahn's algorithm with a priority queue instead of a plain queue
+gives it.
+====
+
+== Where to go next
+
+* Next: link:11-shortest-paths.adoc[11. Shortest Paths], four algorithms for
+  least-cost routes.
+* Previous: link:09-bfs-dfs.adoc[09. BFS and DFS]
+* Reference: link:18-glossary.adoc[18. Glossary]

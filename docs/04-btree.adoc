@@ -1,0 +1,94 @@
+= 04. B-Tree
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/trees/btree` (source: `src/trees/btree.cpp`).
+
+A B-tree is a balanced search tree where each node holds many keys and has many
+children, instead of just one key and two children. That "fat node" design makes
+the tree extremely shallow, which is exactly what you want when each step down
+the tree is expensive. B-trees and their close relative the B+ tree are the
+structures behind almost every database index and filesystem.
+
+== Why many-way branching
+
+A binary tree of a million keys is about 20 levels deep. A B-tree whose nodes
+each hold, say, 100 keys is only about 3 levels deep for the same million keys.
+When the data lives on disk or SSD, each level you descend is a separate slow
+read, so going from 20 reads to 3 is a large real-world speedup. The whole design
+is organized around minimizing the number of nodes visited, by making each node
+do more work.
+
+[listing]
+----
+   a node with keys [10, 20, 30] has FOUR children:
+
+        [10 | 20 | 30]
+        /    |    |    \
+     <10   10..20 20..30  >30
+----
+
+Each key acts as a divider between two child ranges, so a node with k keys has
+k+1 children. Searching a node means scanning its sorted keys to pick the one
+child range that could contain the target.
+
+== The balance rules
+
+A B-tree of "minimum degree" t obeys:
+
+* every node except the root holds between t-1 and 2t-1 keys;
+* a non-leaf node with k keys has exactly k+1 children;
+* all leaves are at the same depth.
+
+That last rule is what keeps the tree balanced: every path from root to leaf has
+the same length, automatically, because of how insertion works.
+
+== Insertion by splitting on the way down
+
+The elegant trick is that insertion keeps the tree balanced without any rotations.
+As it descends toward the correct leaf, it SPLITS any full node (one with the
+maximum 2t-1 keys) that it meets:
+
+[listing]
+----
+   a full node            its median key moves up
+   [a b M c d]    ===>         ...[M]...
+                              /        \
+                          [a b]      [c d]
+----
+
+The median key rises into the parent, and the node becomes two half-full nodes.
+Because we split full nodes on the way down, the parent always has room to accept
+the rising key, and when the root itself splits, the tree grows one level taller
+at the top, which is why all leaves stay at equal depth.
+
+== Seeing it work
+
+The demo builds a B-tree with minimum degree t=3 (so each node holds 2 to 5 keys)
+and inserts 1 through 20. It prints the tree's structure, where you can see the
+multi-key nodes, the multi-way branching, and every leaf sitting at the same
+depth. The in-order traversal confirms the keys come out sorted.
+
+[cols="1,1", options="header"]
+|===
+| Operation | Cost (t fixed)
+| search | O(log n)
+| insert | O(log n)
+|===
+
+[NOTE]
+====
+Real database B-trees choose t so that one node exactly fills one disk page (often
+holding hundreds of keys). The B+ tree variant stores all actual records in the
+leaves and links the leaves together, which makes range scans ("every key between
+X and Y") very fast. The core idea, shallow many-way branching with split-on-
+insert, is the same as shown here.
+====
+
+== Where to go next
+
+* Next: link:05-segment-tree.adoc[05. Segment Tree], a tree for range queries.
+* Previous: link:03-red-black.adoc[03. Red-Black Tree]
+* Reference: link:18-glossary.adoc[18. Glossary]

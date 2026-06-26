@@ -1,0 +1,86 @@
+= 00. Overview: Data Structures and Algorithms in C++23
+:toc: left
+:toclevels: 2
+:icons: font
+
+A hands-on tour of the core data structures and graph and search algorithms,
+built up in small, compiling, tested C++23 programs. Every structure and
+algorithm here is a self-contained program you can run to watch it work.
+
+== Who this is for
+
+This guide assumes you already know two things: roughly what time complexity (Big
+O) means, and how recursion works in general. It does not assume you have seen
+any of these structures before. Where an idea is genuinely harder, such as the
+dynamic-programming flavor of the all-pairs shortest path or the "binary search
+on the answer" trick, the relevant doc slows down and explains it from the
+ground up.
+
+You do not need to be a C++ expert. The code uses modern C++23 but stays
+readable: standard containers, clear names, and a comment on every non-obvious
+line. If you can read a `for` loop and a `struct`, you can follow it.
+
+== How to read this
+
+Each topic has a short doc (the intuition, a diagram, the complexity, and when to
+use it) paired with one runnable program (the full, tested implementation). Read
+the doc, then run the program and read its source. The fastest way to learn a
+structure is to watch its output and then trace the code that produced it.
+
+[TIP]
+====
+Build everything at once with `make` from the repository root, then run any
+example, for example `./bin/trees/avl`. Or compile a single file directly with
+the `g++` line printed at the top of its source. See the
+link:../README.adoc[README] for details.
+====
+
+== The four parts
+
+[cols="1,3", options="header"]
+|===
+| Part | What it covers
+
+| Trees (docs 01 to 07)
+| Ordered and specialized trees: the binary search tree and why it can go wrong,
+  the two self-balancing fixes (AVL and Red-Black), the many-way B-tree behind
+  databases, the range-query trees (segment tree and Fenwick tree), and the
+  string-keyed trie.
+
+| Graphs (docs 08 to 15)
+| How to store a graph, the two core traversals (BFS and DFS), and the algorithms
+  built on them: topological sort, all four shortest-path algorithms, both
+  minimum-spanning-tree algorithms, union-find, cycle and bipartite checks, and
+  strongly connected components.
+
+| Backtracking (doc 16)
+| One pattern (try, recurse, undo) applied to four puzzles of rising difficulty:
+  rat-in-a-maze, N-Queens, N-Knights, and a Sudoku solver.
+
+| Searching (doc 17)
+| Linear search, binary search, the boundary searches `lower_bound` and
+  `upper_bound`, and the powerful "binary search on the answer" technique.
+|===
+
+Two reference docs close the guide: a link:18-glossary.adoc[glossary] defining
+every term, and a link:19-going-further.adoc[going further] doc that honestly
+covers the important topics this repo introduces but does not fully implement
+(graph bridges and articulation points, network flow, A* search, and more), plus
+graded exercises.
+
+== A recurring theme: the right structure makes the problem easy
+
+Most of this guide is variations on a single lesson. A plain array can do
+anything but is slow at almost everything; choosing a structure that matches the
+operations you need turns a slow problem into a fast one. A binary search tree
+turns ordered lookup from O(n) into O(log n), a Fenwick tree turns "prefix sum
+with updates" from O(n) into O(log n), a trie turns dictionary prefix queries
+into O(length), and union-find turns "are these connected?" into nearly O(1).
+Each doc states plainly which operations its structure is good at, and which it
+is not.
+
+== Where to go next
+
+* Start here: link:01-bst.adoc[01. Binary Search Tree].
+* Jump to any part using the table above.
+* Reference at any time: link:18-glossary.adoc[18. Glossary].

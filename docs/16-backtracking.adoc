@@ -1,0 +1,115 @@
+= 16. Backtracking: Maze, N-Queens, N-Knights, Sudoku
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run them:
+
+* `bin/backtracking/rat_in_maze` (source: `src/backtracking/rat_in_maze.cpp`)
+* `bin/backtracking/n_queens` (source: `src/backtracking/n_queens.cpp`)
+* `bin/backtracking/n_knights` (source: `src/backtracking/n_knights.cpp`)
+* `bin/backtracking/sudoku` (source: `src/backtracking/sudoku.cpp`)
+
+Backtracking is disciplined trial and error. You build a solution one choice at a
+time; whenever a choice leads to a dead end, you UNDO it and try the next option.
+All four programs here are the same pattern at different difficulty, so this one
+doc covers all of them. Start with the maze, then watch the identical shape
+reappear in the others.
+
+== The universal template
+
+Every backtracking solver has this skeleton:
+
+[source]
+----
+solve(state):
+    if state is a complete solution: record it (and maybe stop)
+    for each possible next choice:
+        if the choice is valid:
+            apply the choice          # mark
+            solve(updated state)      # recurse
+            undo the choice           # BACKTRACK, the defining step
+    return (failure, so the caller backtracks)
+----
+
+The single line that makes it backtracking rather than brute force is "undo the
+choice". Undoing lets the same board or grid be reused as you explore millions of
+partial solutions without copying it each time. The other half of efficiency is
+PRUNING: rejecting an invalid choice immediately, so whole branches of dead ends
+are never explored.
+
+== 1. Rat in a maze (the gentlest version)
+
+A rat starts at the top-left of a grid of open cells and walls and wants the
+bottom-right, moving up, down, left, or right. The solver marks a cell as part of
+the current path, recurses in each direction, and if no direction works, unmarks
+the cell (the backtrack) and returns failure. The demo prints the maze and then
+the route found, with some branches being dead ends that force a backtrack. This
+is the clearest place to SEE the pattern before the puzzles get harder.
+
+== 2. N-Queens
+
+Place N queens on an N-by-N board so none attack another, along any row, column,
+or diagonal. The key simplification: since no two queens can share a row, place
+exactly one per row and only choose its column. That alone shrinks the search
+enormously.
+
+The other key is an O(1) safety check. A queen at (row, col) occupies one column
+and two diagonals, and each diagonal has a constant identity:
+
+[listing]
+----
+   column occupied:      col
+   "/" diagonal:         row + col   is constant along it
+   "\" diagonal:         row - col   is constant along it
+----
+
+Three boolean arrays track which columns and diagonals are taken, so checking and
+marking a square is instant. The demo counts solutions for N = 1 through 9 (the
+counts 1, 0, 0, 2, 10, 4, 40, 92, 352 are the known answers) and prints one
+solved 8-queens board.
+
+== 3. N-Knights
+
+The sibling of N-Queens: place K knights on an N-by-N board so none attacks
+another. A knight moves in an "L", jumping to up to eight specific squares rather
+than sliding along lines, so the safety test changes but the backtracking shape
+does not. Because knights are not confined one-per-row, the solver walks the board
+cell by cell and, at each cell, branches two ways: place a knight here (if it
+attacks none already placed) and recurse, or skip this cell and recurse. Walking
+cells in a fixed order is what stops the same arrangement being counted twice.
+
+[NOTE]
+====
+A knight always moves to a square of the opposite color, so knights placed all on
+one color never attack each other. That is why a small board like 3x3 has a
+maximum of 5 non-attacking knights: the four corners plus the center form one
+color class. The demo's count of 2 maximum arrangements for N=3, K=5 reflects the
+two ways to pick four mutually non-attacking border squares (plus the center).
+====
+
+== 4. Sudoku solver (the hardest here)
+
+Fill a 9x9 grid so every row, column, and 3x3 box contains 1 through 9 exactly
+once. The solver finds the next empty cell, tries digits 1 through 9 in it, keeps
+any digit that does not already appear in that cell's row, column, or box,
+recurses, and erases the digit if the recursion fails. Pruning is what makes it
+practical: the validity check abandons an inconsistent partial grid immediately
+instead of filling it to the bottom before discovering the conflict. The demo
+solves a well-known puzzle and prints the completed grid.
+
+== Complexity, honestly
+
+Backtracking explores a search tree, so the worst case is exponential: N-Queens
+and Sudoku are, in the worst case, exponential in the board size. What makes them
+fast in practice is pruning, which cuts off enormous portions of that tree early.
+Backtracking is the right tool when you must search a combinatorial space and good
+pruning is available; it is not a way to make an inherently exponential problem
+polynomial.
+
+== Where to go next
+
+* Next: link:17-searching.adoc[17. Searching].
+* Previous: link:15-strongly-connected.adoc[15. Strongly Connected Components]
+* Reference: link:18-glossary.adoc[18. Glossary]

@@ -1,0 +1,85 @@
+= 05. Segment Tree
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/trees/segment_tree` (source: `src/trees/segment_tree.cpp`).
+
+A segment tree answers "combine everything from index l to index r" questions
+(sum, minimum, maximum, gcd, and so on) over an array that can also change. It
+gives you fast range queries AND fast updates at the same time, which a plain
+array or a prefix-sum array cannot.
+
+== The problem it solves
+
+Suppose you have an array and you want to repeatedly ask for the sum of a range,
+while also occasionally changing a value. Your options without a segment tree:
+
+[cols="2,1,1,2", options="header"]
+|===
+| Approach | Range query | Update | Problem
+
+| Plain array (scan the range) | O(n) | O(1) | queries are slow
+| Prefix-sum array | O(1) | O(n) | any update rebuilds the prefixes
+| Segment tree | O(log n) | O(log n) | none: both are fast
+|===
+
+When you have many queries AND many updates interleaved, the segment tree wins
+clearly.
+
+== The idea
+
+Build a binary tree over the array. Each leaf is one element; each internal node
+stores the combined value (for example the sum) of the whole range its subtree
+covers. The root covers the entire array.
+
+[listing]
+----
+   array:  [2, 1, 5, 3]
+
+                 [0..3] = 11
+                /           \
+         [0..1] = 3       [2..3] = 8
+         /     \           /     \
+      [0]=2   [1]=1     [2]=5   [3]=3
+----
+
+A range query walks down from the root and stops early at any node whose range
+lies entirely inside the query, so it only ever touches O(log n) nodes. An update
+changes one leaf and then refreshes the combined value of just the nodes on the
+path back up to the root, which is again O(log n).
+
+== Why it works for any associative operation
+
+The only thing the tree does at each internal node is combine its two children's
+stored values. As long as that combine operation is associative (grouping does
+not matter, as with sum, min, max, gcd), splitting a range into subranges and
+combining the partial results gives the correct answer. That is why the same code
+serves sum and min: the demo builds a sum tree and a min tree from the identical
+class, passing in a different combine operation.
+
+[NOTE]
+====
+Each operation needs an "identity" value: the value that changes nothing when
+combined. For sum it is 0; for min it is positive infinity (so any real element
+beats it). The query returns the identity for any node entirely outside the
+queried range, so those nodes contribute nothing.
+====
+
+== Going further
+
+This implementation supports point updates (change one element). A common
+extension is the RANGE update (add a value to every element in a range) using a
+technique called "lazy propagation", where you defer pushing an update down to
+children until a later query actually needs those children. It is the natural
+next step once point updates are clear; see link:19-going-further.adoc[doc 19].
+For the simpler case of "prefix sums with point updates only", the next doc's
+Fenwick tree does the same job with less code.
+
+== Where to go next
+
+* Next: link:06-fenwick.adoc[06. Fenwick Tree], a lighter structure for prefix
+  sums.
+* Previous: link:04-btree.adoc[04. B-Tree]
+* Reference: link:18-glossary.adoc[18. Glossary]

@@ -1,0 +1,75 @@
+= 06. Fenwick Tree (Binary Indexed Tree)
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/trees/fenwick` (source: `src/trees/fenwick.cpp`).
+
+A Fenwick tree, also called a Binary Indexed Tree or BIT, solves the same "prefix
+sum with updates" problem as a sum segment tree, but with much less code and
+about half the memory. When all you need is prefix sums (and therefore range sums
+by subtraction), this is the tool to reach for.
+
+== What it does
+
+Two operations, both O(log n):
+
+* `add(i, delta)`: add a value to position i.
+* `prefix_sum(i)`: the sum of positions 1 through i.
+
+From those two you get a range sum for free: the sum of positions l through r is
+`prefix_sum(r) - prefix_sum(l - 1)`.
+
+== The idea, without the bit math
+
+A Fenwick tree is an array where each slot is responsible for storing the sum of
+a specific, cleverly-chosen block of the original array. The blocks have sizes
+that are powers of two, arranged so that any prefix can be assembled from O(log n)
+of them, and any single element belongs to O(log n) of them. That is why both
+operations are logarithmic.
+
+The mechanism that picks those blocks is one expression: `i & (-i)`, which
+isolates the lowest set bit of i. Walking by repeatedly adding or subtracting
+that lowest bit steps exactly between the slots a query or update must touch:
+
+[source,cpp]
+----
+void add(int i, long long delta) {
+    for (; i < size; i += i & (-i)) tree[i] += delta;   // climb to update
+}
+long long prefix_sum(int i) {
+    long long s = 0;
+    for (; i > 0; i -= i & (-i)) s += tree[i];          // descend to accumulate
+    return s;
+}
+----
+
+[TIP]
+====
+You do not need to follow the bit trick to use the structure correctly. The two
+loops above ARE the entire implementation. The Fenwick tree is famous precisely
+because so much capability fits in so little code. It uses 1-based indexing
+because the lowest-set-bit trick needs index 0 to be unused.
+====
+
+== Fenwick versus segment tree
+
+[cols="1,2", options="header"]
+|===
+| Question | Answer
+
+| Which is smaller and faster to code? | The Fenwick tree.
+| Which handles only prefix-style combines (sum, xor, count)? | The Fenwick tree.
+| Which handles min, max, and arbitrary range updates? | The segment tree.
+|===
+
+Reach for a Fenwick tree first when the operation is a sum or count; move up to a
+link:05-segment-tree.adoc[segment tree] when you need minima, maxima, or range
+updates that the Fenwick tree cannot express as easily.
+
+== Where to go next
+
+* Next: link:07-trie.adoc[07. Trie], a tree keyed by characters.
+* Previous: link:05-segment-tree.adoc[05. Segment Tree]
+* Reference: link:18-glossary.adoc[18. Glossary]

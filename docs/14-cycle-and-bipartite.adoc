@@ -1,0 +1,72 @@
+= 14. Cycle Detection and Bipartite Checking
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/graphs/cycle_and_bipartite` (source: `src/graphs/cycle_and_bipartite.cpp`).
+
+Two classic yes/no questions about undirected graphs, both answered with a single
+traversal. (Cycle detection for DIRECTED graphs lives in
+link:10-topological-sort.adoc[doc 10], because a directed graph has a topological
+order exactly when it is cycle-free.)
+
+== Undirected cycle detection
+
+Run DFS and remember, for each vertex, the parent you arrived from. If DFS reaches
+a vertex that is already visited and is NOT that parent, you have found a "back
+edge", which closes a cycle.
+
+[listing]
+----
+   visiting along 0 -> 1 -> 2, and 2 has an edge back to 0:
+   0 is already visited and is not 2's parent (1), so 0-1-2-0 is a cycle.
+----
+
+The parent check is essential: in an undirected graph the edge you just walked
+(say 1 to 2) also appears as 2 to 1, and you must not mistake walking back along
+the same edge for a cycle. Excluding the immediate parent handles that.
+
+== Bipartite checking by 2-coloring
+
+A graph is bipartite if its vertices can be split into two groups so that every
+edge goes BETWEEN the groups, never within one. Equivalently, it can be colored
+with two colors so that no edge joins two same-colored vertices. Model real
+"two-sided" relationships this way: jobs and applicants, students and classes.
+
+BFS-color the graph: give the start vertex color 0, color every neighbor the
+opposite color, and so on. If you ever find an edge whose two endpoints already
+share a color, the graph is not bipartite.
+
+[listing]
+----
+   color[start] = 0
+   for each edge u -> v during BFS:
+       if v uncolored: color[v] = opposite of color[u]
+       else if color[v] == color[u]: NOT bipartite
+----
+
+== The connecting fact: odd cycles
+
+There is a neat theorem tying these two checks together: a graph is bipartite if
+and only if it contains NO odd-length cycle. The demo makes this concrete with
+three graphs:
+
+[cols="2,1,1", options="header"]
+|===
+| Graph | Has a cycle? | Bipartite?
+
+| Path 0-1-2-3 | no | yes
+| Square 0-1-2-3-0 (even cycle) | yes | yes
+| Triangle 0-1-2-0 (odd cycle) | yes | no
+|===
+
+The square has a cycle but it is even, so 2-coloring still works. The triangle's
+odd cycle is what makes 2-coloring impossible: walking around three vertices, the
+colors must alternate 0, 1, 0, and then the third vertex clashes with the first.
+
+== Where to go next
+
+* Next: link:15-strongly-connected.adoc[15. Strongly Connected Components].
+* Previous: link:13-union-find.adoc[13. Union-Find]
+* Reference: link:18-glossary.adoc[18. Glossary]

@@ -1,0 +1,120 @@
+= 11. Shortest Paths
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/graphs/shortest_paths` (source: `src/graphs/shortest_paths.cpp`).
+
+"Shortest path" means the route of least total edge weight from a source to other
+vertices. There is no single best algorithm; you choose based on the graph. This
+doc covers all four standard ones and, importantly, when each applies and why.
+
+== Choosing the algorithm
+
+[cols="2,1,2", options="header"]
+|===
+| Graph | Algorithm | Cost
+
+| Unweighted | BFS | O(V + E)
+| Weighted, no negative edges, one source | Dijkstra | O((V + E) log V)
+| Negative edges allowed, one source | Bellman-Ford | O(V * E)
+| Shortest path between all pairs | Floyd-Warshall | O(V^3)
+|===
+
+== The shared idea: relaxation
+
+Every weighted algorithm here is built on RELAXATION. You keep a best-known
+distance to each vertex, starting at infinity for all but the source. Relaxing an
+edge u to v of weight w means: if reaching u and then taking this edge is cheaper
+than the best route to v found so far, update v's distance.
+
+[source,cpp]
+----
+if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;  // found a better route to v
+----
+
+The algorithms differ only in the ORDER and number of times they relax edges.
+
+== BFS for unweighted graphs
+
+When every edge counts as 1, the first time BFS reaches a vertex is already along
+a shortest path, so a plain BFS that records "one more than the vertex I came
+from" gives shortest distances. No weights, no priority queue needed.
+
+== Dijkstra for non-negative weights
+
+Dijkstra always expands the closest not-yet-finalized vertex next, using a
+min-heap (priority queue) to find it quickly. When a vertex is popped, its
+distance is final.
+
+[WARNING]
+====
+Dijkstra BREAKS on negative edges. It finalizes a vertex's distance the moment it
+pops it, assuming no later path can do better. A negative edge can violate that
+assumption by making a longer-looking route actually cheaper. If any edge weight
+is negative, use Bellman-Ford instead.
+====
+
+== Bellman-Ford for negative edges
+
+Bellman-Ford simply relaxes EVERY edge, repeated V-1 times. Why V-1? A shortest
+path visits at most V vertices, so it has at most V-1 edges; one full pass over
+all edges is guaranteed to extend every shortest path by at least one more correct
+edge, so V-1 passes settle them all. One extra pass then detects a NEGATIVE CYCLE:
+if any distance still improves, there is a loop of negative total weight, around
+which "shortest" is meaningless because you could circle forever to lower the cost.
+The demo includes a negative edge and computes the correct (negative) distances.
+
+== Floyd-Warshall: all pairs, and a first taste of dynamic programming
+
+Floyd-Warshall finds the shortest path between every pair of vertices at once. It
+is the one algorithm here whose logic is worth slowing down for, because it is a
+clean example of dynamic programming.
+
+Dynamic programming means solving a problem by combining answers to smaller
+subproblems, where the subproblems overlap and each is solved once. Floyd-Warshall's
+subproblem is defined by which vertices are allowed to be used as intermediate
+stops:
+
+[listing]
+----
+   Let D(i, j, k) = shortest distance from i to j using only vertices
+                    {0, 1, ..., k} as intermediate stops.
+
+   For each new allowed stop k, the path from i to j either:
+     - does NOT use k:  the answer is the same as D(i, j, k-1), or
+     - DOES use k:      it goes i -> k -> j, costing D(i, k, k-1) + D(k, j, k-1)
+
+   So: D(i, j, k) = min( D(i, j, k-1),  D(i, k, k-1) + D(k, j, k-1) )
+----
+
+Starting from k = -1 (direct edges only) and letting one more vertex into the
+allowed set each round eventually permits all intermediates, giving true shortest
+paths. The clever part is that you do not need to store every k layer; updating the
+distance matrix in place works, which is why the whole algorithm is just three
+nested loops:
+
+[source,cpp]
+----
+for (int k = 0; k < n; ++k)          // try each vertex as an intermediate
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < n; ++j)
+            if (d[i][k] + d[k][j] < d[i][j])
+                d[i][j] = d[i][k] + d[k][j];
+----
+
+[IMPORTANT]
+====
+The loop order matters: k MUST be the outermost loop. k represents "the set of
+intermediates considered so far", and that set must grow once per full sweep of
+the matrix. Putting i or j outermost computes the wrong thing. This is the most
+common Floyd-Warshall mistake.
+====
+
+== Where to go next
+
+* Next: link:12-mst.adoc[12. Minimum Spanning Tree], cheapest way to connect
+  everything.
+* Previous: link:10-topological-sort.adoc[10. Topological Sort]
+* Reference: link:18-glossary.adoc[18. Glossary]

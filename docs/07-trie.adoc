@@ -1,0 +1,87 @@
+= 07. Trie (Prefix Tree)
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/trees/trie` (source: `src/trees/trie.cpp`).
+
+A trie stores a set of strings by their shared prefixes. It is the structure
+behind autocomplete, spell-checkers, and IP routing tables, and it makes prefix
+questions ("does any stored word start with 'app'?") trivial and fast.
+
+== The idea
+
+Every edge in the tree is labeled with a character. A path from the root spells
+out a prefix, and a flag on a node marks whether that prefix is a complete stored
+word. Words that share a prefix share the same path until they diverge.
+
+[listing]
+----
+   storing: app, apple, apply
+
+        (root)
+          |a
+          a
+          |p
+          p
+          |p
+          p*          <- '*' = a complete word ends here ("app")
+          |l
+          l
+          |e   \y
+          e*    y*    <- "apple" and "apply" branch here
+----
+
+Because "app", "apple", and "apply" all begin with "app", they reuse the same
+three nodes before splitting, which is where the space efficiency and the fast
+prefix queries both come from.
+
+== The operations
+
+[cols="1,3", options="header"]
+|===
+| Operation | How
+
+| insert(word) | Walk the path char by char, creating nodes as needed; mark the
+  final node as a complete word.
+| search(word) | Walk the path; the word is present only if the path exists AND
+  its final node is flagged as a complete word.
+| starts_with(prefix) | Walk the path; succeed if the path simply exists, whether
+  or not it ends on a word flag.
+|===
+
+The distinction between `search` and `starts_with` is the whole point: "appl" is
+a valid prefix of "apple" but is not itself a stored word, so `starts_with("appl")`
+is true while `search("appl")` is false. The demo shows exactly this.
+
+== Complexity, and why it is special
+
+[cols="1,1", options="header"]
+|===
+| Operation | Cost
+| insert / search / starts_with | O(L), where L is the length of the word
+|===
+
+The headline feature: lookup cost depends only on the length of the string being
+looked up, NOT on how many words are stored. A trie holding ten words and a trie
+holding ten million words both answer a 5-character query in the same five steps.
+A hash set also offers fast lookup, but it cannot answer prefix queries; that is
+the trie's unique strength.
+
+[NOTE]
+====
+This implementation uses a fixed array of 26 children per node, one per lowercase
+letter, which is simple and fast. For larger alphabets (full Unicode, arbitrary
+bytes) you would store children in a hash map per node instead, trading a little
+speed for much less memory. A "compressed trie" or "radix tree" goes further by
+merging chains of single-child nodes into one, which is what real IP routing
+tables use.
+====
+
+== Where to go next
+
+* Next: link:08-graph-representation.adoc[08. Graph Representation], beginning the
+  graph part.
+* Previous: link:06-fenwick.adoc[06. Fenwick Tree]
+* Reference: link:18-glossary.adoc[18. Glossary]

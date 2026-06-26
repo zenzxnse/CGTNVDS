@@ -1,0 +1,96 @@
+= 02. AVL Tree
+:toc: left
+:toclevels: 2
+:icons: font
+:sectnums:
+
+Run it: `bin/trees/avl` (source: `src/trees/avl.cpp`).
+
+An AVL tree is a binary search tree that keeps itself balanced after every
+insertion, so it never degrades into the linked-list worst case that a plain BST
+suffers on sorted input. It was the first self-balancing search tree ever
+invented, and it is the easiest one to understand precisely.
+
+== The extra rule
+
+An AVL tree is a BST plus one more invariant, enforced at every node:
+
+[listing]
+----
+   for every node, |height(left subtree) - height(right subtree)| <= 1
+----
+
+That difference is the node's BALANCE FACTOR. It is allowed to be only -1, 0, or
++1. The moment an insertion pushes some node to -2 or +2, the tree performs a
+ROTATION to restore the limit. Because the imbalance is never allowed to exceed
+1 anywhere, the height stays within a small constant factor of log2(n), so every
+operation is O(log n) in the worst case, not just on average.
+
+== Rotations: local rearrangements that preserve order
+
+A rotation reshuffles a few nodes to change the tree's height without breaking
+the BST ordering. A right rotation turns the left shape below into the right
+shape; a left rotation is its mirror:
+
+[listing]
+----
+        y                 x
+       / \              /   \
+      x   C    ===>    A      y
+     / \                     / \
+    A   B                   B   C
+
+   (still A < x < B < y < C in both shapes)
+----
+
+Notice the sorted order A, x, B, y, C is identical before and after. Only the
+heights change, which is exactly what rebalancing needs.
+
+== The four cases
+
+When a node becomes unbalanced after an insert, which rotation to apply depends
+on where the new node landed relative to the unbalanced node:
+
+[cols="1,2,2", options="header"]
+|===
+| Case | Shape | Fix
+
+| LL | inserted into the left subtree's left | one right rotation
+| RR | inserted into the right subtree's right | one left rotation
+| LR | inserted into the left subtree's right | left-rotate the child, then right-rotate
+| RL | inserted into the right subtree's left | right-rotate the child, then left-rotate
+|===
+
+The two "zig-zag" cases (LR and RL) need two rotations because a single rotation
+would just move the imbalance to the other side. The code handles all four in one
+small `rebalance` function that runs as the recursion unwinds back up to the
+root.
+
+== Seeing it work
+
+The demo inserts 1 through 7 in increasing order, the exact input that turns a
+plain BST into a height-7 chain. The AVL tree rotates as it goes and ends at
+height 3, which is the best possible for 7 nodes.
+
+[cols="1,1", options="header"]
+|===
+| Tree | Height after inserting 1..7 sorted
+| plain BST | 7 (a degenerate chain)
+| AVL tree | 3 (fully balanced)
+|===
+
+== AVL versus Red-Black
+
+AVL trees keep tighter balance than Red-Black trees, so lookups are slightly
+faster, but they may do more rotations on insert and delete to maintain that
+tighter balance. The link:03-red-black.adoc[Red-Black tree] balances more loosely
+and is the more common choice in standard libraries for that reason. Both
+guarantee O(log n); the difference is a constant-factor trade-off between lookup
+speed and update speed.
+
+== Where to go next
+
+* Next: link:03-red-black.adoc[03. Red-Black Tree], the looser-balancing
+  alternative used by `std::map`.
+* Previous: link:01-bst.adoc[01. Binary Search Tree]
+* Reference: link:18-glossary.adoc[18. Glossary]
